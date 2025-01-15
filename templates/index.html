@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Closet Layout Generator</title>
+    <link rel="stylesheet" href="https://cdn.replit.com/agent/bootstrap-agent-dark-theme.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container my-4">
+        <h1 class="text-center mb-4">Closet Layout Generator</h1>
+        
+        <div class="form-container">
+            <form id="dimensionsForm" class="mb-4">
+                <div class="mb-3">
+                    <label for="width" class="form-label">Wall Width (inches)</label>
+                    <input type="number" class="form-control" id="width" required min="24" step="1">
+                </div>
+                <div class="mb-3">
+                    <label for="height" class="form-label">Wall Height (inches)</label>
+                    <input type="number" class="form-control" id="height" required min="48" step="1">
+                </div>
+                <div class="mb-3">
+                    <label for="depth" class="form-label">Wall Depth (inches)</label>
+                    <input type="number" class="form-control" id="depth" required min="16" step="1">
+                </div>
+                <button type="submit" class="btn btn-primary w-100">Generate Layout</button>
+            </form>
+            
+            <div id="errors"></div>
+        </div>
+
+        <div class="layout-container text-center">
+            <svg id="closetLayout" preserveAspectRatio="xMidYMid meet"></svg>
+        </div>
+
+        <div class="mt-4">
+            <h3>Layout Guidelines:</h3>
+            <ul class="list-group">
+                <li class="list-group-item">Standard bay width: 24-36 inches</li>
+                <li class="list-group-item">Shelf depth: 16 inches</li>
+                <li class="list-group-item">Rod height: 66 inches</li>
+                <li class="list-group-item">Minimum shelf spacing: 12 inches</li>
+            </ul>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/closet.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/layout.js') }}"></script>
+</body>
+</html>

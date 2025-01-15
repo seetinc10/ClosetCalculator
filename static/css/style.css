@@ -1,0 +1,36 @@
+[data-bs-theme=dark] {
+    --closet-frame: var(--bs-light);
+    --closet-component: var(--bs-info);
+}
+
+.closet-frame {
+    fill: none;
+    stroke: var(--closet-frame);
+    stroke-width: 2;
+}
+
+.divider, .shelf {
+    stroke: var(--closet-component);
+    stroke-width: 2;
+}
+
+.rod {
+    stroke: var(--closet-component);
+    stroke-width: 4;
+}
+
+.measurement {
+    fill: var(--bs-light);
+    font-size: 14px;
+    text-anchor: middle;
+}
+
+#closetLayout {
+    max-width: 100%;
+    height: auto;
+}
+
+.form-container {
+    max-width: 600px;
+    margin: 0 auto;
+}
