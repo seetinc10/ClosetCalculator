@@ -6,7 +6,10 @@ const DIMENSIONS = {
     ROD_HEIGHT: 66,
     DRAWER_HEIGHT: 10,
     DRAWER_DEPTH: 20,
-    MIN_SHELF_SPACING: 12
+    MIN_SHELF_SPACING: 12,
+    OPTIMAL_HANGING_SPACE: 72, // Optimal space for hanging clothes
+    SHOE_SHELF_HEIGHT: 8,
+    FOLDED_CLOTHES_HEIGHT: 14
 };
 
 class ClosetCalculator {
@@ -31,6 +34,8 @@ class ClosetCalculator {
         const drawerSection = Math.floor(this.height / 3);
         const numDrawers = Math.floor(drawerSection / DIMENSIONS.DRAWER_HEIGHT);
 
+        const optimizations = this.generateOptimizations(numBays, bayWidth);
+
         return {
             numBays,
             bayWidth,
@@ -38,8 +43,60 @@ class ClosetCalculator {
             numDrawers,
             totalWidth: this.width,
             totalHeight: this.height,
-            totalDepth: this.depth
+            totalDepth: this.depth,
+            optimizations
         };
+    }
+
+    generateOptimizations(numBays, bayWidth) {
+        const suggestions = [];
+
+        // Check if space is suitable for double hanging rods
+        if (this.height >= DIMENSIONS.OPTIMAL_HANGING_SPACE * 2) {
+            suggestions.push({
+                type: 'double_rod',
+                message: 'Consider installing double hanging rods to maximize hanging space',
+                benefit: 'Doubles your hanging capacity'
+            });
+        }
+
+        // Suggest shoe organization for wider bays
+        if (bayWidth >= 30) {
+            suggestions.push({
+                type: 'shoe_shelf',
+                message: 'Add angled shoe shelves in the bottom section',
+                benefit: 'Can store 6-8 pairs of shoes per shelf'
+            });
+        }
+
+        // Optimize for deeper closets
+        if (this.depth >= 24) {
+            suggestions.push({
+                type: 'deep_storage',
+                message: 'Install double-depth hanging rods',
+                benefit: 'Maximizes deep closet space for seasonal storage'
+            });
+        }
+
+        // Optimize for taller closets
+        if (this.height >= 84) {
+            suggestions.push({
+                type: 'high_storage',
+                message: 'Add high shelves for seasonal or occasional items',
+                benefit: 'Utilizes vertical space for less-accessed items'
+            });
+        }
+
+        // Multi-bay optimization
+        if (numBays >= 2) {
+            suggestions.push({
+                type: 'bay_organization',
+                message: 'Dedicate different bays for different purposes (hanging, shelving, drawers)',
+                benefit: 'Creates organized zones for better accessibility'
+            });
+        }
+
+        return suggestions;
     }
 
     validate() {

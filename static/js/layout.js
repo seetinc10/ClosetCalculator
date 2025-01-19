@@ -27,6 +27,34 @@ document.addEventListener('DOMContentLoaded', function() {
 
         const layout = calculator.calculateLayout();
         drawLayout(layout);
+        displayOptimizations(layout.optimizations);
+    }
+
+    function displayOptimizations(optimizations) {
+        const container = document.getElementById('optimizations');
+        container.innerHTML = '<h3 class="mb-3">Space Optimization Suggestions:</h3>';
+
+        if (optimizations.length === 0) {
+            container.innerHTML += '<p class="text-muted">No additional optimization suggestions available for these dimensions.</p>';
+            return;
+        }
+
+        const list = document.createElement('div');
+        list.className = 'list-group';
+
+        optimizations.forEach(opt => {
+            const item = document.createElement('div');
+            item.className = 'list-group-item';
+            item.innerHTML = `
+                <div class="d-flex w-100 justify-content-between">
+                    <h5 class="mb-1">${opt.message}</h5>
+                </div>
+                <p class="mb-1 text-success">Benefit: ${opt.benefit}</p>
+            `;
+            list.appendChild(item);
+        });
+
+        container.appendChild(list);
     }
 
     function drawLayout(layout) {

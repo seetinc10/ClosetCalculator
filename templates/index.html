@@ -10,7 +10,7 @@
 <body>
     <div class="container my-4">
         <h1 class="text-center mb-4">Closet Layout Generator</h1>
-        
+
         <div class="form-container">
             <form id="dimensionsForm" class="mb-4">
                 <div class="mb-3">
@@ -27,12 +27,16 @@
                 </div>
                 <button type="submit" class="btn btn-primary w-100">Generate Layout</button>
             </form>
-            
+
             <div id="errors"></div>
         </div>
 
-        <div class="layout-container text-center">
+        <div class="layout-container text-center mb-4">
             <svg id="closetLayout" preserveAspectRatio="xMidYMid meet"></svg>
+        </div>
+
+        <div id="optimizations" class="mb-4">
+            <!-- Optimization suggestions will be displayed here -->
         </div>
 
         <div class="mt-4">
@@ -42,6 +46,8 @@
                 <li class="list-group-item">Shelf depth: 16 inches</li>
                 <li class="list-group-item">Rod height: 66 inches</li>
                 <li class="list-group-item">Minimum shelf spacing: 12 inches</li>
+                <li class="list-group-item">Optimal hanging space: 72 inches</li>
+                <li class="list-group-item">Shoe shelf height: 8 inches</li>
             </ul>
         </div>
     </div>
