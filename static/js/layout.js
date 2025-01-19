@@ -58,10 +58,10 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     function drawLayout(layout) {
-        // Scale factors for SVG (1 inch = 4 pixels for desktop, 2.5 pixels for mobile)
+        // Scale factors for SVG (1 inch = 4 pixels for desktop, 2 pixels for mobile)
         const isMobile = window.innerWidth < 576;
-        const SCALE = isMobile ? 2.5 : 4;
-        const MARGIN = isMobile ? 20 : 40;
+        const SCALE = isMobile ? 2 : 4;
+        const MARGIN = isMobile ? 15 : 40;
 
         // Set SVG dimensions
         const svgWidth = layout.totalWidth * SCALE + MARGIN * 2;
@@ -122,8 +122,8 @@ document.addEventListener('DOMContentLoaded', function() {
 
         // Add measurements with smaller text for mobile
         const measurementClass = isMobile ? 'measurement mobile-measurement' : 'measurement';
-        addMeasurement(canvas, MARGIN - (isMobile ? 15 : 30), MARGIN, 'vertical', layout.totalHeight, SCALE, measurementClass);
-        addMeasurement(canvas, MARGIN, MARGIN - (isMobile ? 15 : 30), 'horizontal', layout.totalWidth, SCALE, measurementClass);
+        addMeasurement(canvas, MARGIN - (isMobile ? 10 : 30), MARGIN, 'vertical', layout.totalHeight, SCALE, measurementClass);
+        addMeasurement(canvas, MARGIN, MARGIN - (isMobile ? 10 : 30), 'horizontal', layout.totalWidth, SCALE, measurementClass);
     }
 
     function createSVGElement(type, attributes) {
