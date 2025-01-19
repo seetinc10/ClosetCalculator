@@ -124,6 +124,113 @@ document.addEventListener('DOMContentLoaded', function() {
         const measurementClass = isMobile ? 'measurement mobile-measurement' : 'measurement';
         addMeasurement(canvas, MARGIN - (isMobile ? 10 : 30), MARGIN, 'vertical', layout.totalHeight, SCALE, measurementClass);
         addMeasurement(canvas, MARGIN, MARGIN - (isMobile ? 10 : 30), 'horizontal', layout.totalWidth, SCALE, measurementClass);
+
+        // Add optimization overlays
+        layout.optimizations.forEach((opt, index) => {
+            const overlay = createOptimizationOverlay(opt, layout, SCALE, MARGIN, isMobile);
+            if (overlay) {
+                canvas.appendChild(overlay);
+            }
+        });
+    }
+
+    function createOptimizationOverlay(optimization, layout, SCALE, MARGIN, isMobile) {
+        let overlay;
+        const tooltipPadding = isMobile ? 5 : 10;
+
+        switch (optimization.type) {
+            case 'double_rod':
+                // Create overlay for double hanging section
+                overlay = createSVGElement('rect', {
+                    x: MARGIN + tooltipPadding,
+                    y: MARGIN + DIMENSIONS.ROD_HEIGHT * SCALE / 2,
+                    width: layout.totalWidth * SCALE - tooltipPadding * 2,
+                    height: DIMENSIONS.ROD_HEIGHT * SCALE,
+                    class: 'optimization-overlay'
+                });
+                addTooltip(overlay, optimization.message, isMobile);
+                break;
+
+            case 'shoe_shelf':
+                // Create overlay for shoe storage section
+                overlay = createSVGElement('rect', {
+                    x: MARGIN + tooltipPadding,
+                    y: MARGIN + layout.totalHeight * SCALE - DIMENSIONS.SHOE_SHELF_HEIGHT * SCALE * 3,
+                    width: layout.totalWidth * SCALE - tooltipPadding * 2,
+                    height: DIMENSIONS.SHOE_SHELF_HEIGHT * SCALE * 3,
+                    class: 'optimization-overlay'
+                });
+                addTooltip(overlay, optimization.message, isMobile);
+                break;
+
+            case 'high_storage':
+                // Create overlay for high storage section
+                overlay = createSVGElement('rect', {
+                    x: MARGIN + tooltipPadding,
+                    y: MARGIN + tooltipPadding,
+                    width: layout.totalWidth * SCALE - tooltipPadding * 2,
+                    height: DIMENSIONS.SHOE_SHELF_HEIGHT * SCALE * 2,
+                    class: 'optimization-overlay'
+                });
+                addTooltip(overlay, optimization.message, isMobile);
+                break;
+        }
+
+        return overlay;
+    }
+
+    function addTooltip(overlay, message, isMobile) {
+        const tooltipPadding = isMobile ? 5 : 8;
+        const maxWidth = isMobile ? 120 : 200;
+
+        overlay.addEventListener('mouseenter', function(e) {
+            const bbox = overlay.getBBox();
+            const tooltip = createSVGElement('g', {
+                class: 'optimization-tooltip'
+            });
+
+            const text = createSVGElement('text', {
+                x: bbox.x + bbox.width / 2,
+                y: bbox.y - tooltipPadding,
+                class: 'tooltip-text'
+            });
+
+            // Word wrap the message
+            const words = message.split(' ');
+            let line = '';
+            let lineNumber = 0;
+            const lineHeight = isMobile ? 12 : 14;
+
+            words.forEach(word => {
+                const testLine = line + word + ' ';
+                if (testLine.length * (isMobile ? 6 : 7) > maxWidth) {
+                    text.appendChild(createTextLine(line, lineNumber * lineHeight));
+                    line = word + ' ';
+                    lineNumber++;
+                } else {
+                    line = testLine;
+                }
+            });
+            text.appendChild(createTextLine(line, lineNumber * lineHeight));
+
+            tooltip.appendChild(text);
+            canvas.appendChild(tooltip);
+        });
+
+        overlay.addEventListener('mouseleave', function(e) {
+            const tooltips = canvas.getElementsByClassName('optimization-tooltip');
+            while (tooltips.length > 0) {
+                tooltips[0].remove();
+            }
+        });
+    }
+
+    function createTextLine(text, y) {
+        const tspan = document.createElementNS('http://www.w3.org/2000/svg', 'tspan');
+        tspan.setAttribute('x', '50%');
+        tspan.setAttribute('dy', y);
+        tspan.textContent = text;
+        return tspan;
     }
 
     function createSVGElement(type, attributes) {
