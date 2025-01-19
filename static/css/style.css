@@ -58,7 +58,6 @@
     }
 }
 
-
 .form-container {
     max-width: 100%;
     padding: 0 15px;
@@ -89,5 +88,45 @@
     .list-group-item {
         padding: 0.5rem;
         font-size: 0.9rem;
+    }
+}
+
+.drop-zone {
+    border: 2px dashed #6c757d;
+    border-radius: 8px;
+    padding: 2rem;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.3s ease;
+}
+
+.drop-zone:hover, .drop-zone.dragover {
+    border-color: #0d6efd;
+}
+
+.file-item {
+    background: rgba(255, 255, 255, 0.05);
+    padding: 1rem;
+    margin-bottom: 0.5rem;
+    border-radius: 4px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.converted-content {
+    background: rgba(255, 255, 255, 0.05);
+    padding: 1rem;
+    border-radius: 4px;
+    margin-top: 1rem;
+}
+
+.btn-copy {
+    margin-right: 0.5rem;
+}
+
+@media (max-width: 576px) {
+    .drop-zone {
+        padding: 1rem;
     }
 }
