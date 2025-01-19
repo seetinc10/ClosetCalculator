@@ -58,13 +58,17 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     function drawLayout(layout) {
-        // Scale factors for SVG (1 inch = 4 pixels)
-        const SCALE = 4;
-        const MARGIN = 40;
+        // Scale factors for SVG (1 inch = 4 pixels for desktop, 2.5 pixels for mobile)
+        const isMobile = window.innerWidth < 576;
+        const SCALE = isMobile ? 2.5 : 4;
+        const MARGIN = isMobile ? 20 : 40;
 
         // Set SVG dimensions
-        canvas.setAttribute('width', layout.totalWidth * SCALE + MARGIN * 2);
-        canvas.setAttribute('height', layout.totalHeight * SCALE + MARGIN * 2);
+        const svgWidth = layout.totalWidth * SCALE + MARGIN * 2;
+        const svgHeight = layout.totalHeight * SCALE + MARGIN * 2;
+
+        canvas.setAttribute('width', svgWidth);
+        canvas.setAttribute('height', svgHeight);
         canvas.innerHTML = '';
 
         // Draw outer closet frame
@@ -116,9 +120,10 @@ document.addEventListener('DOMContentLoaded', function() {
             canvas.appendChild(rod);
         }
 
-        // Add measurements
-        addMeasurement(canvas, MARGIN - 30, MARGIN, 'vertical', layout.totalHeight, SCALE);
-        addMeasurement(canvas, MARGIN, MARGIN - 30, 'horizontal', layout.totalWidth, SCALE);
+        // Add measurements with smaller text for mobile
+        const measurementClass = isMobile ? 'measurement mobile-measurement' : 'measurement';
+        addMeasurement(canvas, MARGIN - (isMobile ? 15 : 30), MARGIN, 'vertical', layout.totalHeight, SCALE, measurementClass);
+        addMeasurement(canvas, MARGIN, MARGIN - (isMobile ? 15 : 30), 'horizontal', layout.totalWidth, SCALE, measurementClass);
     }
 
     function createSVGElement(type, attributes) {
@@ -129,11 +134,11 @@ document.addEventListener('DOMContentLoaded', function() {
         return element;
     }
 
-    function addMeasurement(svg, x, y, orientation, value, scale) {
+    function addMeasurement(svg, x, y, orientation, value, scale, className) {
         const text = createSVGElement('text', {
             x: x + (orientation === 'horizontal' ? value * scale / 2 : 0),
             y: y + (orientation === 'vertical' ? value * scale / 2 : 0),
-            class: 'measurement',
+            class: className,
             transform: orientation === 'vertical' ? `rotate(-90,${x},${y + value * scale / 2})` : ''
         });
         text.textContent = `${value}"`;
