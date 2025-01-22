@@ -1,6 +1,6 @@
 // Constants for closet component dimensions (in inches)
 const DIMENSIONS = {
-    MIN_BAY_WIDTH: 24,
+    MIN_BAY_WIDTH: 18,
     MAX_BAY_WIDTH: 36,
     SHELF_DEPTH: 16,
     HIGH_ROD_HEIGHT: 72,
@@ -30,12 +30,15 @@ class ClosetCalculator {
     }
 
     calculateLayout() {
-        // Calculate number of bays based on width
-        const numBays = Math.floor(this.width / DIMENSIONS.MAX_BAY_WIDTH) || 1;
-        const bayWidth = Math.min(
-            Math.max(this.width / numBays, DIMENSIONS.MIN_BAY_WIDTH),
-            DIMENSIONS.MAX_BAY_WIDTH
-        );
+        // Calculate optimal number of bays for even spacing
+        let numBays = Math.floor(this.width / DIMENSIONS.MAX_BAY_WIDTH) || 1;
+        let bayWidth = this.width / numBays;
+        
+        // Adjust number of bays if bay width is too small
+        while (bayWidth < DIMENSIONS.MIN_BAY_WIDTH && numBays > 1) {
+            numBays--;
+            bayWidth = this.width / numBays;
+        }
 
         // Calculate number of shelves that can fit
         const numShelves = Math.floor(this.height / DIMENSIONS.MIN_SHELF_SPACING) - 1;
