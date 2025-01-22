@@ -3,13 +3,13 @@ const DIMENSIONS = {
     MIN_BAY_WIDTH: 24,
     MAX_BAY_WIDTH: 36,
     SHELF_DEPTH: 16,
-    ROD_HEIGHT: 54,  // Lowered to allow space below
-    DRAWER_HEIGHT: 12, // Increased drawer height
+    ROD_HEIGHT: 66,
+    DRAWER_HEIGHT: 10,
     DRAWER_DEPTH: 20,
     MIN_SHELF_SPACING: 12,
-    OPTIMAL_HANGING_SPACE: 72,
+    OPTIMAL_HANGING_SPACE: 72, // Optimal space for hanging clothes
     SHOE_SHELF_HEIGHT: 8,
-    FOLDED_SPACE_BELOW_ROD: 24 // Space for folded items below rod
+    FOLDED_CLOTHES_HEIGHT: 14
 };
 
 class ClosetCalculator {
