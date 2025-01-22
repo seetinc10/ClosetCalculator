@@ -30,15 +30,22 @@ class ClosetCalculator {
     }
 
     calculateLayout() {
-        // Calculate optimal number of bays for even spacing
-        let numBays = Math.floor(this.width / DIMENSIONS.MAX_BAY_WIDTH) || 1;
-        let bayWidth = this.width / numBays;
+        // Calculate number of bays based on minimum width
+        let numBays = Math.floor(this.width / DIMENSIONS.MIN_BAY_WIDTH);
+        numBays = Math.max(1, Math.min(numBays, Math.floor(this.width / DIMENSIONS.MIN_BAY_WIDTH)));
         
-        // Adjust number of bays if bay width is too small
-        while (bayWidth < DIMENSIONS.MIN_BAY_WIDTH && numBays > 1) {
-            numBays--;
-            bayWidth = this.width / numBays;
+        // Generate random bay widths that sum to total width
+        let remainingWidth = this.width;
+        let bayWidths = [];
+        
+        for (let i = 0; i < numBays - 1; i++) {
+            const minWidth = Math.max(DIMENSIONS.MIN_BAY_WIDTH, remainingWidth - (numBays - i - 1) * DIMENSIONS.MAX_BAY_WIDTH);
+            const maxWidth = Math.min(DIMENSIONS.MAX_BAY_WIDTH, remainingWidth - (numBays - i - 1) * DIMENSIONS.MIN_BAY_WIDTH);
+            const width = Math.floor(minWidth + Math.random() * (maxWidth - minWidth));
+            bayWidths.push(width);
+            remainingWidth -= width;
         }
+        bayWidths.push(remainingWidth);
 
         // Calculate number of shelves that can fit
         const numShelves = Math.floor(this.height / DIMENSIONS.MIN_SHELF_SPACING) - 1;
@@ -51,7 +58,7 @@ class ClosetCalculator {
 
         return {
             numBays,
-            bayWidth,
+            bayWidths,
             numShelves,
             numDrawers,
             totalWidth: this.width,

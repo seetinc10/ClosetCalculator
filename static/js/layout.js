@@ -137,14 +137,15 @@ document.addEventListener('DOMContentLoaded', function() {
         canvas.appendChild(frame);
 
         // Draw bays
+        let currentX = 0; // Initialize currentX
         const bayWidth = layout.totalWidth / layout.numBays * SCALE;
         for (let i = 0; i < layout.numBays; i++) {
             // Draw bay dividers
             if (i > 0) {
                 const divider = createSVGElement('line', {
-                    x1: MARGIN + i * bayWidth,
+                    x1: MARGIN + currentX,
                     y1: MARGIN,
-                    x2: MARGIN + i * bayWidth,
+                    x2: MARGIN + currentX,
                     y2: MARGIN + layout.totalHeight * SCALE,
                     class: 'divider'
                 });
@@ -157,18 +158,18 @@ document.addEventListener('DOMContentLoaded', function() {
             if (bayType === 0) {
                 // Double-rod section
                 const highRod = createSVGElement('line', {
-                    x1: MARGIN + i * bayWidth + 10,
+                    x1: MARGIN + currentX + 10,
                     y1: MARGIN + DIMENSIONS.HIGH_ROD_HEIGHT * SCALE,
-                    x2: MARGIN + (i + 1) * bayWidth - 10,
+                    x2: MARGIN + currentX + bayWidth - 10,
                     y2: MARGIN + DIMENSIONS.HIGH_ROD_HEIGHT * SCALE,
                     class: 'rod'
                 });
                 canvas.appendChild(highRod);
 
                 const lowRod = createSVGElement('line', {
-                    x1: MARGIN + i * bayWidth + 10,
+                    x1: MARGIN + currentX + 10,
                     y1: MARGIN + DIMENSIONS.LOW_ROD_HEIGHT * SCALE,
-                    x2: MARGIN + (i + 1) * bayWidth - 10,
+                    x2: MARGIN + currentX + bayWidth - 10,
                     y2: MARGIN + DIMENSIONS.LOW_ROD_HEIGHT * SCALE,
                     class: 'rod'
                 });
@@ -177,12 +178,12 @@ document.addEventListener('DOMContentLoaded', function() {
                 // All shelves section
                 const numShelves = Math.floor(layout.totalHeight / DIMENSIONS.MIN_SHELF_SPACING);
                 const shelfSpacing = layout.totalHeight * SCALE / (numShelves + 1);
-                
+
                 for (let j = 1; j <= numShelves; j++) {
                     const shelf = createSVGElement('line', {
-                        x1: MARGIN + i * bayWidth,
+                        x1: MARGIN + currentX,
                         y1: MARGIN + j * shelfSpacing,
-                        x2: MARGIN + (i + 1) * bayWidth,
+                        x2: MARGIN + currentX + bayWidth,
                         y2: MARGIN + j * shelfSpacing,
                         class: 'shelf'
                     });
@@ -191,18 +192,18 @@ document.addEventListener('DOMContentLoaded', function() {
             } else {
                 // Mixed section - shelf on top, rod in middle, drawers at bottom
                 const shelf = createSVGElement('line', {
-                    x1: MARGIN + i * bayWidth,
+                    x1: MARGIN + currentX,
                     y1: MARGIN + 20 * SCALE,
-                    x2: MARGIN + (i + 1) * bayWidth,
+                    x2: MARGIN + currentX + bayWidth,
                     y2: MARGIN + 20 * SCALE,
                     class: 'shelf'
                 });
                 canvas.appendChild(shelf);
 
                 const rod = createSVGElement('line', {
-                    x1: MARGIN + i * bayWidth + 10,
+                    x1: MARGIN + currentX + 10,
                     y1: MARGIN + DIMENSIONS.HIGH_ROD_HEIGHT * SCALE,
-                    x2: MARGIN + (i + 1) * bayWidth - 10,
+                    x2: MARGIN + currentX + bayWidth - 10,
                     y2: MARGIN + DIMENSIONS.HIGH_ROD_HEIGHT * SCALE,
                     class: 'rod'
                 });
@@ -213,24 +214,25 @@ document.addEventListener('DOMContentLoaded', function() {
             const drawerStartY = layout.totalHeight - (layout.numDrawers * DIMENSIONS.DRAWER_HEIGHT);
             for (let k = 0; k < layout.numDrawers; k++) {
                 const drawer = createSVGElement('rect', {
-                    x: MARGIN + i * bayWidth + 2,
+                    x: MARGIN + currentX + 2,
                     y: MARGIN + (drawerStartY + k * DIMENSIONS.DRAWER_HEIGHT) * SCALE,
                     width: bayWidth - 4,
                     height: DIMENSIONS.DRAWER_HEIGHT * SCALE - 2,
                     class: 'drawer'
                 });
                 canvas.appendChild(drawer);
-                
+
                 // Drawer handle
                 const handle = createSVGElement('line', {
-                    x1: MARGIN + i * bayWidth + bayWidth/3,
-                    x2: MARGIN + i * bayWidth + (2*bayWidth/3),
+                    x1: MARGIN + currentX + bayWidth/3,
+                    x2: MARGIN + currentX + (2*bayWidth/3),
                     y1: MARGIN + (drawerStartY + (k + 0.5) * DIMENSIONS.DRAWER_HEIGHT) * SCALE,
                     y2: MARGIN + (drawerStartY + (k + 0.5) * DIMENSIONS.DRAWER_HEIGHT) * SCALE,
                     class: 'drawer-handle'
                 });
                 canvas.appendChild(handle);
             }
+            currentX += bayWidth;
         }
 
         // Add measurements with smaller text for mobile
