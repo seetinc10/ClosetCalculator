@@ -138,8 +138,8 @@ document.addEventListener('DOMContentLoaded', function() {
 
         // Draw bays
         let currentX = 0; // Initialize currentX
-        const bayWidth = layout.totalWidth / layout.numBays * SCALE;
         for (let i = 0; i < layout.numBays; i++) {
+            const bayWidth = layout.bayWidths[i] * SCALE;
             // Draw bay dividers
             if (i > 0) {
                 const divider = createSVGElement('line', {
