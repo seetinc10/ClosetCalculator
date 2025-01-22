@@ -19,6 +19,17 @@
     stroke-width: 4;
 }
 
+.drawer {
+    fill: none;
+    stroke: var(--closet-component);
+    stroke-width: 2;
+}
+
+.drawer-handle {
+    stroke: var(--closet-component);
+    stroke-width: 3;
+}
+
 .measurement {
     fill: var(--bs-light);
     font-size: 12px;

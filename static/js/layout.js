@@ -118,6 +118,29 @@ document.addEventListener('DOMContentLoaded', function() {
                 class: 'rod'
             });
             canvas.appendChild(rod);
+
+            // Draw drawers in bottom section
+            const drawerStartY = layout.totalHeight - (layout.numDrawers * DIMENSIONS.DRAWER_HEIGHT);
+            for (let k = 0; k < layout.numDrawers; k++) {
+                const drawer = createSVGElement('rect', {
+                    x: MARGIN + i * bayWidth + 2,
+                    y: MARGIN + (drawerStartY + k * DIMENSIONS.DRAWER_HEIGHT) * SCALE,
+                    width: bayWidth - 4,
+                    height: DIMENSIONS.DRAWER_HEIGHT * SCALE - 2,
+                    class: 'drawer'
+                });
+                canvas.appendChild(drawer);
+                
+                // Drawer handle
+                const handle = createSVGElement('line', {
+                    x1: MARGIN + i * bayWidth + bayWidth/3,
+                    x2: MARGIN + i * bayWidth + (2*bayWidth/3),
+                    y1: MARGIN + (drawerStartY + (k + 0.5) * DIMENSIONS.DRAWER_HEIGHT) * SCALE,
+                    y2: MARGIN + (drawerStartY + (k + 0.5) * DIMENSIONS.DRAWER_HEIGHT) * SCALE,
+                    class: 'drawer-handle'
+                });
+                canvas.appendChild(handle);
+            }
         }
 
         // Add measurements with smaller text for mobile
