@@ -1,6 +1,59 @@
 document.addEventListener('DOMContentLoaded', function() {
     const form = document.getElementById('dimensionsForm');
     const canvas = document.getElementById('closetLayout');
+    const layoutHistory = [];
+    let currentLayoutIndex = -1;
+    let calculator = null;
+
+    // Add buttons to the form
+    const buttonsHtml = `
+        <div class="btn-group mt-2 w-100">
+            <button type="button" id="regenerateBtn" class="btn btn-secondary">New Layout</button>
+            <button type="button" id="undoBtn" class="btn btn-outline-secondary" disabled>Undo</button>
+            <button type="button" id="redoBtn" class="btn btn-outline-secondary" disabled>Redo</button>
+        </div>`;
+    form.insertAdjacentHTML('beforeend', buttonsHtml);
+
+    const regenerateBtn = document.getElementById('regenerateBtn');
+    const undoBtn = document.getElementById('undoBtn');
+    const redoBtn = document.getElementById('redoBtn');
+
+    function updateButtons() {
+        undoBtn.disabled = currentLayoutIndex <= 0;
+        redoBtn.disabled = currentLayoutIndex >= layoutHistory.length - 1;
+    }
+
+    regenerateBtn.addEventListener('click', () => {
+        if (calculator) {
+            const layout = calculator.calculateLayout();
+            layout.bayTypes = calculator.generateBayTypes(layout.numBays);
+            addToHistory(layout);
+            drawLayout(layout);
+        }
+    });
+
+    undoBtn.addEventListener('click', () => {
+        if (currentLayoutIndex > 0) {
+            currentLayoutIndex--;
+            drawLayout(layoutHistory[currentLayoutIndex]);
+            updateButtons();
+        }
+    });
+
+    redoBtn.addEventListener('click', () => {
+        if (currentLayoutIndex < layoutHistory.length - 1) {
+            currentLayoutIndex++;
+            drawLayout(layoutHistory[currentLayoutIndex]);
+            updateButtons();
+        }
+    });
+
+    function addToHistory(layout) {
+        currentLayoutIndex++;
+        layoutHistory.splice(currentLayoutIndex);
+        layoutHistory.push(JSON.parse(JSON.stringify(layout)));
+        updateButtons();
+    }
 
     form.addEventListener('submit', function(e) {
         e.preventDefault();
@@ -12,7 +65,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const height = document.getElementById('height').value;
         const depth = document.getElementById('depth').value;
 
-        const calculator = new ClosetCalculator(width, height, depth);
+        calculator = new ClosetCalculator(width, height, depth);
         const errors = calculator.validate();
 
         const errorDiv = document.getElementById('errors');
@@ -26,6 +79,8 @@ document.addEventListener('DOMContentLoaded', function() {
         }
 
         const layout = calculator.calculateLayout();
+        layout.bayTypes = calculator.generateBayTypes(layout.numBays);
+        addToHistory(layout);
         drawLayout(layout);
         displayOptimizations(layout.optimizations);
     }
@@ -96,8 +151,8 @@ document.addEventListener('DOMContentLoaded', function() {
                 canvas.appendChild(divider);
             }
 
-            // Determine bay type based on position
-            const bayType = i % 3;  // Creates a pattern of three different bay types
+            // Use the stored random bay type
+            const bayType = layout.bayTypes[i];
 
             if (bayType === 0) {
                 // Double-rod section

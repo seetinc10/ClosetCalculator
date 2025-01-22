@@ -17,6 +17,16 @@ class ClosetCalculator {
         this.width = parseInt(width);
         this.height = parseInt(height);
         this.depth = parseInt(depth);
+        this.bayTypes = [];
+    }
+
+    getRandomBayType() {
+        return Math.floor(Math.random() * 3);
+    }
+
+    generateBayTypes(numBays) {
+        this.bayTypes = Array(numBays).fill(0).map(() => this.getRandomBayType());
+        return this.bayTypes;
     }
 
     calculateLayout() {
