@@ -54,7 +54,9 @@ class ClosetCalculator {
         const drawerSection = Math.floor(this.height / 3);
         const numDrawers = Math.floor(drawerSection / DIMENSIONS.DRAWER_HEIGHT);
 
-        const optimizations = this.generateOptimizations(numBays, bayWidth);
+        // Calculate average bay width for optimizations
+        const avgBayWidth = this.width / numBays;
+        const optimizations = this.generateOptimizations(numBays, avgBayWidth);
 
         return {
             numBays,
