@@ -1,15 +1,15 @@
 // Constants for closet component dimensions (in inches)
 const DIMENSIONS = {
-    MIN_BAY_WIDTH: 18,
+    MIN_BAY_WIDTH: 24,
     MAX_BAY_WIDTH: 36,
     SHELF_DEPTH: 16,
-    HIGH_ROD_HEIGHT: 72,
-    LOW_ROD_HEIGHT: 42,
-    DRAWER_HEIGHT: 12,
+    ROD_HEIGHT: 66,
+    DRAWER_HEIGHT: 10,
     DRAWER_DEPTH: 20,
     MIN_SHELF_SPACING: 12,
+    OPTIMAL_HANGING_SPACE: 72, // Optimal space for hanging clothes
     SHOE_SHELF_HEIGHT: 8,
-    SHELF_SECTION_HEIGHT: 60
+    FOLDED_CLOTHES_HEIGHT: 14
 };
 
 class ClosetCalculator {
@@ -17,35 +17,15 @@ class ClosetCalculator {
         this.width = parseInt(width);
         this.height = parseInt(height);
         this.depth = parseInt(depth);
-        this.bayTypes = [];
-    }
-
-    getRandomBayType() {
-        return Math.floor(Math.random() * 3);
-    }
-
-    generateBayTypes(numBays) {
-        this.bayTypes = Array(numBays).fill(0).map(() => this.getRandomBayType());
-        return this.bayTypes;
     }
 
     calculateLayout() {
-        // Calculate number of bays based on minimum width
-        let numBays = Math.floor(this.width / DIMENSIONS.MIN_BAY_WIDTH);
-        numBays = Math.max(1, Math.min(numBays, Math.floor(this.width / DIMENSIONS.MIN_BAY_WIDTH)));
-        
-        // Generate random bay widths that sum to total width
-        let remainingWidth = this.width;
-        let bayWidths = [];
-        
-        for (let i = 0; i < numBays - 1; i++) {
-            const minWidth = Math.max(DIMENSIONS.MIN_BAY_WIDTH, remainingWidth - (numBays - i - 1) * DIMENSIONS.MAX_BAY_WIDTH);
-            const maxWidth = Math.min(DIMENSIONS.MAX_BAY_WIDTH, remainingWidth - (numBays - i - 1) * DIMENSIONS.MIN_BAY_WIDTH);
-            const width = Math.floor(minWidth + Math.random() * (maxWidth - minWidth));
-            bayWidths.push(width);
-            remainingWidth -= width;
-        }
-        bayWidths.push(remainingWidth);
+        // Calculate number of bays based on width
+        const numBays = Math.floor(this.width / DIMENSIONS.MAX_BAY_WIDTH) || 1;
+        const bayWidth = Math.min(
+            Math.max(this.width / numBays, DIMENSIONS.MIN_BAY_WIDTH),
+            DIMENSIONS.MAX_BAY_WIDTH
+        );
 
         // Calculate number of shelves that can fit
         const numShelves = Math.floor(this.height / DIMENSIONS.MIN_SHELF_SPACING) - 1;
@@ -54,13 +34,11 @@ class ClosetCalculator {
         const drawerSection = Math.floor(this.height / 3);
         const numDrawers = Math.floor(drawerSection / DIMENSIONS.DRAWER_HEIGHT);
 
-        // Calculate average bay width for optimizations
-        const avgBayWidth = this.width / numBays;
-        const optimizations = this.generateOptimizations(numBays, avgBayWidth);
+        const optimizations = this.generateOptimizations(numBays, bayWidth);
 
         return {
             numBays,
-            bayWidths,
+            bayWidth,
             numShelves,
             numDrawers,
             totalWidth: this.width,

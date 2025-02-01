@@ -37,7 +37,30 @@
             <svg id="closetLayout" preserveAspectRatio="xMidYMid meet"></svg>
         </div>
 
+        <div id="optimizations" class="mb-3">
+            <!-- Optimization suggestions will be displayed here -->
         </div>
+
+        <div class="mt-3">
+            <h3 class="h4 mb-2">Layout Guidelines:</h3>
+            <div class="row row-cols-1 row-cols-sm-2 g-2">
+                <div class="col">
+                    <div class="list-group">
+                        <div class="list-group-item">Standard bay width: 24-36 inches</div>
+                        <div class="list-group-item">Shelf depth: 16 inches</div>
+                        <div class="list-group-item">Rod height: 66 inches</div>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="list-group">
+                        <div class="list-group-item">Minimum shelf spacing: 12 inches</div>
+                        <div class="list-group-item">Optimal hanging space: 72 inches</div>
+                        <div class="list-group-item">Shoe shelf height: 8 inches</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <script src="{{ url_for('static', filename='js/closet.js') }}"></script>
     <script src="{{ url_for('static', filename='js/layout.js') }}"></script>
