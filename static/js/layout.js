@@ -109,9 +109,10 @@ document.addEventListener('DOMContentLoaded', function() {
         canvas.appendChild(frame);
 
         // Draw bays
-        let currentX = 0; // Initialize currentX
+        let currentX = 0;
         for (let i = 0; i < layout.numBays; i++) {
             const bayWidth = layout.bayWidths[i] * SCALE;
+
             // Draw bay dividers
             if (i > 0) {
                 const divider = createSVGElement('line', {
@@ -124,9 +125,19 @@ document.addEventListener('DOMContentLoaded', function() {
                 canvas.appendChild(divider);
             }
 
-            // Use the stored random bay type
-            const bayType = layout.bayTypes[i];
+            // Add bay width measurement
+            const bayMeasurementClass = isMobile ? 'measurement mobile-measurement bay-width' : 'measurement bay-width';
+            addMeasurement(canvas, 
+                MARGIN + currentX, 
+                MARGIN + layout.totalHeight * SCALE + (isMobile ? 5 : 10),
+                'horizontal', 
+                layout.bayWidths[i], 
+                SCALE, 
+                bayMeasurementClass
+            );
 
+            // Draw bay components based on type
+            const bayType = layout.bayTypes[i];
             if (bayType === 0) {
                 // Double-rod section
                 const highRod = createSVGElement('line', {
@@ -162,7 +173,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     canvas.appendChild(shelf);
                 }
             } else {
-                // Mixed section - shelf on top, rod in middle, drawers at bottom
+                // Mixed section
                 const shelf = createSVGElement('line', {
                     x1: MARGIN + currentX,
                     y1: MARGIN + 20 * SCALE,
@@ -207,7 +218,7 @@ document.addEventListener('DOMContentLoaded', function() {
             currentX += bayWidth;
         }
 
-        // Add measurements with smaller text for mobile
+        // Add overall measurements
         const measurementClass = isMobile ? 'measurement mobile-measurement' : 'measurement';
         addMeasurement(canvas, MARGIN - (isMobile ? 10 : 30), MARGIN, 'vertical', layout.totalHeight, SCALE, measurementClass);
         addMeasurement(canvas, MARGIN, MARGIN - (isMobile ? 10 : 30), 'horizontal', layout.totalWidth, SCALE, measurementClass);
