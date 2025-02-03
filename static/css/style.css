@@ -16,7 +16,7 @@
 
 .rod {
     stroke: var(--closet-component);
-    stroke-width: 4;
+    stroke-width: 8;
     stroke-linecap: round;
 }
 
