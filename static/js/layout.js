@@ -119,15 +119,6 @@ document.addEventListener('DOMContentLoaded', function() {
                 }
             });
 
-            // Add bay width measurement
-            const bayMeasurement = createSVGElement('text', {
-                x: currentX + bayWidth / 2,
-                y: MARGIN + layout.totalHeight * SCALE + (isMobile ? 20 : 30),
-                class: measurementClass
-            });
-            bayMeasurement.textContent = `${bay.width}"`;
-            canvas.appendChild(bayMeasurement);
-
             currentX += bayWidth;
         });
 
