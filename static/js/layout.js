@@ -33,14 +33,15 @@ document.addEventListener('DOMContentLoaded', function() {
         // Scale factors for SVG (1 inch = 4 pixels for desktop, 2 pixels for mobile)
         const isMobile = window.innerWidth < 576;
         const SCALE = isMobile ? 2 : 3.5;
-        const MARGIN = isMobile ? 25 : 60;
+        const MARGIN = isMobile ? 35 : 80;
 
         // Set SVG dimensions
         const svgWidth = layout.totalWidth * SCALE + MARGIN * 2;
-        const svgHeight = layout.totalHeight * SCALE + MARGIN * 2;
+        const svgHeight = layout.totalHeight * SCALE + MARGIN * 2.5;
 
         canvas.setAttribute('width', svgWidth);
         canvas.setAttribute('height', svgHeight);
+        canvas.setAttribute('viewBox', `0 0 ${svgWidth} ${svgHeight}`);
         canvas.innerHTML = '';
 
         // Draw outer closet frame
