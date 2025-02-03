@@ -58,7 +58,7 @@ document.addEventListener('DOMContentLoaded', function() {
         let currentX = MARGIN;
         layout.bays.forEach((bay, i) => {
             const bayWidth = bay.width * SCALE;
-
+            
             // Draw bay dividers
             if (i > 0) {
                 const divider = createSVGElement('line', {
@@ -88,7 +88,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 } else if (component.type === 'double_rod') {
                     const rodSpacing = 5;
                     const rodHeights = [0.6, 1.2];
-
+                    
                     rodHeights.forEach(heightFactor => {
                         // Draw rod
                         const rod = createSVGElement('line', {
@@ -99,7 +99,7 @@ document.addEventListener('DOMContentLoaded', function() {
                             class: 'rod'
                         });
                         canvas.appendChild(rod);
-
+                        
                         // Draw rod supports
                         [0, 0.5, 1].forEach(pos => {
                             const support = createSVGElement('line', {
@@ -115,7 +115,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 } else if (component.type === 'drawers') {
                     for (let j = 0; j < component.count; j++) {
                         const drawerY = MARGIN + layout.totalHeight * SCALE - (j + 1) * DIMENSIONS.DRAWER_HEIGHT * SCALE;
-
+                        
                         // Draw drawer box
                         const drawer = createSVGElement('rect', {
                             x: currentX + 5,
@@ -125,7 +125,7 @@ document.addEventListener('DOMContentLoaded', function() {
                             class: 'drawer'
                         });
                         canvas.appendChild(drawer);
-
+                        
                         // Draw drawer handle
                         const handleWidth = Math.min(30, (bayWidth - 20) / 3);
                         const handle = createSVGElement('rect', {
@@ -139,16 +139,6 @@ document.addEventListener('DOMContentLoaded', function() {
                     }
                 }
             });
-
-            // Add bay width measurement
-            const measurementClass = isMobile ? 'measurement mobile-measurement' : 'measurement';
-            const bayMeasurement = createSVGElement('text', {
-                x: currentX + bayWidth / 2,
-                y: MARGIN + layout.totalHeight * SCALE + (isMobile ? 20 : 30),
-                class: measurementClass
-            });
-            bayMeasurement.textContent = `${bay.width}"`;
-            canvas.appendChild(bayMeasurement);
 
             currentX += bayWidth;
         });
