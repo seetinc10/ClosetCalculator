@@ -20,31 +20,61 @@ class ClosetCalculator {
     }
 
     calculateLayout() {
-        // Calculate number of bays based on width
-        const numBays = Math.floor(this.width / DIMENSIONS.MAX_BAY_WIDTH) || 1;
-        const bayWidth = Math.min(
-            Math.max(this.width / numBays, DIMENSIONS.MIN_BAY_WIDTH),
-            DIMENSIONS.MAX_BAY_WIDTH
-        );
+        // Calculate flexible bay sizes
+        const minBays = Math.max(1, Math.floor(this.width / DIMENSIONS.MAX_BAY_WIDTH));
+        const maxBays = Math.floor(this.width / DIMENSIONS.MIN_BAY_WIDTH);
+        const numBays = Math.floor(Math.random() * (maxBays - minBays + 1)) + minBays;
+        
+        // Randomize bay widths while maintaining total width
+        let remainingWidth = this.width;
+        const bayWidths = [];
+        
+        for (let i = 0; i < numBays; i++) {
+            const isLastBay = i === numBays - 1;
+            if (isLastBay) {
+                bayWidths.push(remainingWidth);
+            } else {
+                const minWidth = Math.max(DIMENSIONS.MIN_BAY_WIDTH, remainingWidth - (numBays - i - 1) * DIMENSIONS.MAX_BAY_WIDTH);
+                const maxWidth = Math.min(DIMENSIONS.MAX_BAY_WIDTH, remainingWidth - (numBays - i - 1) * DIMENSIONS.MIN_BAY_WIDTH);
+                const bayWidth = Math.floor(Math.random() * (maxWidth - minWidth + 1)) + minWidth;
+                bayWidths.push(bayWidth);
+                remainingWidth -= bayWidth;
+            }
+        }
 
-        // Calculate number of shelves that can fit
-        const numShelves = Math.floor(this.height / DIMENSIONS.MIN_SHELF_SPACING) - 1;
-
-        // Calculate drawer space (bottom third of closet)
-        const drawerSection = Math.floor(this.height / 3);
-        const numDrawers = Math.floor(drawerSection / DIMENSIONS.DRAWER_HEIGHT);
-
-        const optimizations = this.generateOptimizations(numBays, bayWidth);
+        // Randomize component placement per bay
+        const bays = bayWidths.map(width => {
+            const useDoubleRod = Math.random() > 0.5 && this.height >= DIMENSIONS.OPTIMAL_HANGING_SPACE * 1.5;
+            const useDrawers = Math.random() > 0.3;
+            
+            let availableHeight = this.height;
+            let components = [];
+            
+            if (useDrawers) {
+                const maxDrawers = Math.floor(availableHeight / (DIMENSIONS.DRAWER_HEIGHT * 3));
+                const numDrawers = Math.floor(Math.random() * maxDrawers) + 1;
+                components.push({ type: 'drawers', count: numDrawers });
+                availableHeight -= numDrawers * DIMENSIONS.DRAWER_HEIGHT;
+            }
+            
+            if (useDoubleRod) {
+                components.push({ type: 'double_rod' });
+            } else {
+                const maxShelves = Math.floor(availableHeight / DIMENSIONS.MIN_SHELF_SPACING) - 1;
+                const numShelves = Math.floor(Math.random() * maxShelves) + 1;
+                components.push({ type: 'shelves', count: numShelves });
+            }
+            
+            return { width, components };
+        });
 
         return {
             numBays,
-            bayWidth,
-            numShelves,
-            numDrawers,
+            bays,
             totalWidth: this.width,
             totalHeight: this.height,
             totalDepth: this.depth,
-            optimizations
+            optimizations: this.generateOptimizations(numBays, Math.min(...bayWidths))
         };
     }
 
