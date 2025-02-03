@@ -16,7 +16,7 @@
 
 .rod {
     stroke: var(--closet-component);
-    stroke-width: 1;
+    stroke-width: 2;
 }
 
 .rod-support {
