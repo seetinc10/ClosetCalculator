@@ -19,6 +19,15 @@
     stroke-width: 1;
 }
 
+.rod-support {
+    stroke: var(--closet-component);
+    stroke-width: 1;
+}
+
+.drawer-handle {
+    fill: var(--closet-component);
+}
+
 .drawer {
     fill: none;
     stroke: var(--closet-component);

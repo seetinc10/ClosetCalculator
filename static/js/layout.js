@@ -86,35 +86,56 @@ document.addEventListener('DOMContentLoaded', function() {
                         canvas.appendChild(shelf);
                     }
                 } else if (component.type === 'double_rod') {
-                    // Draw upper rod
-                    const upperRod = createSVGElement('line', {
-                        x1: currentX + 10,
-                        y1: MARGIN + (DIMENSIONS.ROD_HEIGHT * 0.6) * SCALE,
-                        x2: currentX + bayWidth - 10,
-                        y2: MARGIN + (DIMENSIONS.ROD_HEIGHT * 0.6) * SCALE,
-                        class: 'rod'
+                    const rodSpacing = 5;
+                    const rodHeights = [0.6, 1.2];
+                    
+                    rodHeights.forEach(heightFactor => {
+                        // Draw rod
+                        const rod = createSVGElement('line', {
+                            x1: currentX + 10,
+                            y1: MARGIN + (DIMENSIONS.ROD_HEIGHT * heightFactor) * SCALE,
+                            x2: currentX + bayWidth - 10,
+                            y2: MARGIN + (DIMENSIONS.ROD_HEIGHT * heightFactor) * SCALE,
+                            class: 'rod'
+                        });
+                        canvas.appendChild(rod);
+                        
+                        // Draw rod supports
+                        [0, 0.5, 1].forEach(pos => {
+                            const support = createSVGElement('line', {
+                                x1: currentX + 10 + (bayWidth - 20) * pos,
+                                y1: MARGIN + (DIMENSIONS.ROD_HEIGHT * heightFactor - rodSpacing) * SCALE,
+                                x2: currentX + 10 + (bayWidth - 20) * pos,
+                                y2: MARGIN + (DIMENSIONS.ROD_HEIGHT * heightFactor + rodSpacing) * SCALE,
+                                class: 'rod-support'
+                            });
+                            canvas.appendChild(support);
+                        });
                     });
-                    canvas.appendChild(upperRod);
-
-                    // Draw lower rod
-                    const lowerRod = createSVGElement('line', {
-                        x1: currentX + 10,
-                        y1: MARGIN + (DIMENSIONS.ROD_HEIGHT * 1.2) * SCALE,
-                        x2: currentX + bayWidth - 10,
-                        y2: MARGIN + (DIMENSIONS.ROD_HEIGHT * 1.2) * SCALE,
-                        class: 'rod'
-                    });
-                    canvas.appendChild(lowerRod);
                 } else if (component.type === 'drawers') {
                     for (let j = 0; j < component.count; j++) {
+                        const drawerY = MARGIN + layout.totalHeight * SCALE - (j + 1) * DIMENSIONS.DRAWER_HEIGHT * SCALE;
+                        
+                        // Draw drawer box
                         const drawer = createSVGElement('rect', {
                             x: currentX + 5,
-                            y: MARGIN + layout.totalHeight * SCALE - (j + 1) * DIMENSIONS.DRAWER_HEIGHT * SCALE,
+                            y: drawerY,
                             width: bayWidth - 10,
                             height: DIMENSIONS.DRAWER_HEIGHT * SCALE - 2,
                             class: 'drawer'
                         });
                         canvas.appendChild(drawer);
+                        
+                        // Draw drawer handle
+                        const handleWidth = Math.min(30, (bayWidth - 20) / 3);
+                        const handle = createSVGElement('rect', {
+                            x: currentX + (bayWidth - handleWidth) / 2,
+                            y: drawerY + (DIMENSIONS.DRAWER_HEIGHT * SCALE - 2) / 3,
+                            width: handleWidth,
+                            height: 2,
+                            class: 'drawer-handle'
+                        });
+                        canvas.appendChild(handle);
                     }
                 }
             });
