@@ -1,6 +1,6 @@
 // Constants for closet component dimensions (in inches)
 const DIMENSIONS = {
-    MIN_BAY_WIDTH: 24,
+    MIN_BAY_WIDTH: 18,
     MAX_BAY_WIDTH: 36,
     SHELF_DEPTH: 16,
     ROD_HEIGHT: 66,
