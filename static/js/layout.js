@@ -32,8 +32,8 @@ document.addEventListener('DOMContentLoaded', function() {
     function drawLayout(layout) {
         // Scale factors for SVG (1 inch = 4 pixels for desktop, 2 pixels for mobile)
         const isMobile = window.innerWidth < 576;
-        const SCALE = isMobile ? 2 : 4;
-        const MARGIN = isMobile ? 15 : 40;
+        const SCALE = isMobile ? 2 : 3.5;
+        const MARGIN = isMobile ? 25 : 60;
 
         // Set SVG dimensions
         const svgWidth = layout.totalWidth * SCALE + MARGIN * 2;
