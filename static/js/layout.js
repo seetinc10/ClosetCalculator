@@ -55,43 +55,72 @@ document.addEventListener('DOMContentLoaded', function() {
         canvas.appendChild(frame);
 
         // Draw bays
-        const bayWidth = layout.totalWidth / layout.numBays * SCALE;
-        for (let i = 0; i < layout.numBays; i++) {
+        let currentX = MARGIN;
+        layout.bays.forEach((bay, i) => {
+            const bayWidth = bay.width * SCALE;
+            
             // Draw bay dividers
             if (i > 0) {
                 const divider = createSVGElement('line', {
-                    x1: MARGIN + i * bayWidth,
+                    x1: currentX,
                     y1: MARGIN,
-                    x2: MARGIN + i * bayWidth,
+                    x2: currentX,
                     y2: MARGIN + layout.totalHeight * SCALE,
                     class: 'divider'
                 });
                 canvas.appendChild(divider);
             }
 
-            // Draw shelves
-            const shelfSpacing = layout.totalHeight * SCALE / (layout.numShelves + 1);
-            for (let j = 1; j <= layout.numShelves; j++) {
-                const shelf = createSVGElement('line', {
-                    x1: MARGIN + i * bayWidth,
-                    y1: MARGIN + j * shelfSpacing,
-                    x2: MARGIN + (i + 1) * bayWidth,
-                    y2: MARGIN + j * shelfSpacing,
-                    class: 'shelf'
-                });
-                canvas.appendChild(shelf);
-            }
+            // Draw components for this bay
+            bay.components.forEach(component => {
+                if (component.type === 'shelves') {
+                    const shelfSpacing = layout.totalHeight * SCALE / (component.count + 1);
+                    for (let j = 1; j <= component.count; j++) {
+                        const shelf = createSVGElement('line', {
+                            x1: currentX,
+                            y1: MARGIN + j * shelfSpacing,
+                            x2: currentX + bayWidth,
+                            y2: MARGIN + j * shelfSpacing,
+                            class: 'shelf'
+                        });
+                        canvas.appendChild(shelf);
+                    }
+                } else if (component.type === 'double_rod') {
+                    // Draw upper rod
+                    const upperRod = createSVGElement('line', {
+                        x1: currentX + 10,
+                        y1: MARGIN + (DIMENSIONS.ROD_HEIGHT * 0.6) * SCALE,
+                        x2: currentX + bayWidth - 10,
+                        y2: MARGIN + (DIMENSIONS.ROD_HEIGHT * 0.6) * SCALE,
+                        class: 'rod'
+                    });
+                    canvas.appendChild(upperRod);
 
-            // Draw closet rod
-            const rod = createSVGElement('line', {
-                x1: MARGIN + i * bayWidth + 10,
-                y1: MARGIN + DIMENSIONS.ROD_HEIGHT * SCALE,
-                x2: MARGIN + (i + 1) * bayWidth - 10,
-                y2: MARGIN + DIMENSIONS.ROD_HEIGHT * SCALE,
-                class: 'rod'
+                    // Draw lower rod
+                    const lowerRod = createSVGElement('line', {
+                        x1: currentX + 10,
+                        y1: MARGIN + (DIMENSIONS.ROD_HEIGHT * 1.2) * SCALE,
+                        x2: currentX + bayWidth - 10,
+                        y2: MARGIN + (DIMENSIONS.ROD_HEIGHT * 1.2) * SCALE,
+                        class: 'rod'
+                    });
+                    canvas.appendChild(lowerRod);
+                } else if (component.type === 'drawers') {
+                    for (let j = 0; j < component.count; j++) {
+                        const drawer = createSVGElement('rect', {
+                            x: currentX + 5,
+                            y: MARGIN + layout.totalHeight * SCALE - (j + 1) * DIMENSIONS.DRAWER_HEIGHT * SCALE,
+                            width: bayWidth - 10,
+                            height: DIMENSIONS.DRAWER_HEIGHT * SCALE - 2,
+                            class: 'drawer'
+                        });
+                        canvas.appendChild(drawer);
+                    }
+                }
             });
-            canvas.appendChild(rod);
-        }
+
+            currentX += bayWidth;
+        });
 
         // Add measurements with smaller text for mobile
         const measurementClass = isMobile ? 'measurement mobile-measurement' : 'measurement';
