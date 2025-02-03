@@ -34,6 +34,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const isMobile = window.innerWidth < 576;
         const SCALE = isMobile ? 2 : 3.5;
         const MARGIN = isMobile ? 35 : 80;
+        const measurementClass = isMobile ? 'measurement mobile-measurement' : 'measurement';
 
         // Set SVG dimensions
         const svgWidth = layout.totalWidth * SCALE + MARGIN * 2;
