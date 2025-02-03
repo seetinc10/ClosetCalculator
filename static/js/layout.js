@@ -90,13 +90,13 @@ document.addEventListener('DOMContentLoaded', function() {
                     const rodHeights = [0.6, 1.2];
 
                     rodHeights.forEach(heightFactor => {
-                        // Draw rod as a rectangle to show 1" thickness
+                        // Draw rod with thickness
+                        const rodThickness = 1 * SCALE;
                         const rod = createSVGElement('rect', {
                             x: currentX + 10,
-                            y: MARGIN + (DIMENSIONS.ROD_HEIGHT * heightFactor) * SCALE - (0.5 * SCALE),
+                            y: MARGIN + (DIMENSIONS.ROD_HEIGHT * heightFactor) * SCALE - rodThickness/2,
                             width: bayWidth - 20,
-                            height: 1 * SCALE,
-                            rx: 0.5 * SCALE,
+                            height: rodThickness,
                             class: 'rod'
                         });
                         canvas.appendChild(rod);
