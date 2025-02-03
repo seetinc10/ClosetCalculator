@@ -74,15 +74,17 @@ document.addEventListener('DOMContentLoaded', function() {
             // Draw components for this bay
             // Calculate drawer space if present
             const drawerSpace = bay.components.find(c => c.type === 'drawers')?.count * DIMENSIONS.DRAWER_HEIGHT || 0;
-            
+
             bay.components.forEach(component => {
                 if (component.type === 'shelves') {
-                    const minShelfHeight = drawerSpace + DIMENSIONS.MIN_SHELF_SPACING;
-                    const availableHeight = layout.totalHeight - minShelfHeight;
-                    const shelfSpacing = availableHeight * SCALE / (component.count + 1);
-                    
+                    const drawerComponent = bay.components.find(c => c.type === 'drawers');
+                    const drawerHeight = (drawerComponent?.count || 0) * DIMENSIONS.DRAWER_HEIGHT;
+                    const minShelfY = MARGIN + (drawerHeight + DIMENSIONS.MIN_SHELF_SPACING) * SCALE;
+                    const availableHeight = layout.totalHeight * SCALE - (minShelfY - MARGIN);
+                    const shelfSpacing = availableHeight / (component.count + 1);
+
                     for (let j = 1; j <= component.count; j++) {
-                        const shelfY = MARGIN + minShelfHeight * SCALE + j * shelfSpacing;
+                        const shelfY = minShelfY + j * shelfSpacing;
                         const shelf = createSVGElement('line', {
                             x1: currentX,
                             y1: shelfY,
