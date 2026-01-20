@@ -3,13 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Closet Layout Generator</title>
+    <title>ClosetCalculator</title>
     <link rel="stylesheet" href="https://cdn.replit.com/agent/bootstrap-agent-dark-theme.min.css">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
     <div class="container-fluid container-sm my-3 my-md-4">
-        <h1 class="text-center mb-3 mb-md-4">Closet Layout Generator</h1>
+        <h1 class="text-center mb-3 mb-md-4">ClosetCalculator</h1>
 
         <div class="form-container">
             <form id="dimensionsForm" class="mb-3">
@@ -31,6 +31,21 @@
             </form>
 
             <div id="errors"></div>
+
+            <div id="actionButtons" class="d-none mt-3">
+                <div class="row g-2">
+                    <div class="col-6">
+                        <button type="button" id="regenerateBtn" class="btn btn-outline-secondary w-100">
+                            &#x21bb; Regenerate
+                        </button>
+                    </div>
+                    <div class="col-6">
+                        <button type="button" id="downloadBtn" class="btn btn-outline-success w-100">
+                            &#x2913; Download
+                        </button>
+                    </div>
+                </div>
+            </div>
         </div>
 
         <div class="layout-container text-center mb-3">

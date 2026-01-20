@@ -1,10 +1,23 @@
 document.addEventListener('DOMContentLoaded', function() {
     const form = document.getElementById('dimensionsForm');
     const canvas = document.getElementById('closetLayout');
+    const actionButtons = document.getElementById('actionButtons');
+    const regenerateBtn = document.getElementById('regenerateBtn');
+    const downloadBtn = document.getElementById('downloadBtn');
+
+    let currentLayout = null;
 
     form.addEventListener('submit', function(e) {
         e.preventDefault();
         generateLayout();
+    });
+
+    regenerateBtn.addEventListener('click', function() {
+        generateLayout();
+    });
+
+    downloadBtn.addEventListener('click', function() {
+        downloadLayout();
     });
 
     function generateLayout() {
@@ -22,11 +35,60 @@ document.addEventListener('DOMContentLoaded', function() {
             errors.forEach(error => {
                 errorDiv.innerHTML += `<div class="alert alert-danger">${error}</div>`;
             });
+            actionButtons.classList.add('d-none');
             return;
         }
 
         const layout = calculator.calculateLayout();
+        currentLayout = layout;
         drawLayout(layout);
+        actionButtons.classList.remove('d-none');
+    }
+
+    function downloadLayout() {
+        if (!currentLayout) return;
+
+        // Generate layout summary text
+        let content = `Closet Layout Specifications\n`;
+        content += `============================\n\n`;
+        content += `Overall Dimensions:\n`;
+        content += `  Width:  ${currentLayout.totalWidth}"\n`;
+        content += `  Height: ${currentLayout.totalHeight}"\n`;
+        content += `  Depth:  ${currentLayout.totalDepth}"\n\n`;
+        content += `Number of Bays: ${currentLayout.numBays}\n\n`;
+
+        currentLayout.bays.forEach((bay, index) => {
+            content += `Bay ${index + 1} (${bay.width}" wide):\n`;
+            bay.components.forEach(comp => {
+                if (comp.type === 'shelves') {
+                    content += `  - ${comp.count} shelf(s)\n`;
+                } else if (comp.type === 'drawers') {
+                    content += `  - ${comp.count} drawer(s)\n`;
+                } else if (comp.type === 'double_rod') {
+                    content += `  - Double hanging rods\n`;
+                }
+            });
+            content += `\n`;
+        });
+
+        if (currentLayout.optimizations && currentLayout.optimizations.length > 0) {
+            content += `Optimization Suggestions:\n`;
+            currentLayout.optimizations.forEach(opt => {
+                content += `  - ${opt.message}\n`;
+                content += `    Benefit: ${opt.benefit}\n`;
+            });
+        }
+
+        // Create and trigger download
+        const blob = new Blob([content], { type: 'text/plain' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `closet-layout-${currentLayout.totalWidth}x${currentLayout.totalHeight}x${currentLayout.totalDepth}.txt`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
     }
 
     function drawLayout(layout) {
@@ -71,48 +133,75 @@ document.addEventListener('DOMContentLoaded', function() {
                 canvas.appendChild(divider);
             }
 
+            // Calculate drawer height for this bay to offset other components
+            const drawerHeight = bay.drawerHeight || 0;
+            const availableHeight = layout.totalHeight - drawerHeight;
+
             // Draw components for this bay
             bay.components.forEach(component => {
                 if (component.type === 'shelves') {
-                    const shelfSpacing = layout.totalHeight * SCALE / (component.count + 1);
+                    // Shelves only occupy space above drawers
+                    const shelfSpacing = availableHeight * SCALE / (component.count + 1);
                     for (let j = 1; j <= component.count; j++) {
+                        const shelfY = MARGIN + j * shelfSpacing;
                         const shelf = createSVGElement('line', {
                             x1: currentX,
-                            y1: MARGIN + j * shelfSpacing,
+                            y1: shelfY,
                             x2: currentX + bayWidth,
-                            y2: MARGIN + j * shelfSpacing,
+                            y2: shelfY,
                             class: 'shelf'
                         });
                         canvas.appendChild(shelf);
+
+                        // Add center support for wide shelves (industry standard: >36")
+                        if (component.needsCenterSupport) {
+                            const support = createSVGElement('line', {
+                                x1: currentX + bayWidth / 2,
+                                y1: shelfY,
+                                x2: currentX + bayWidth / 2,
+                                y2: shelfY + shelfSpacing * 0.3,
+                                class: 'shelf-support'
+                            });
+                            canvas.appendChild(support);
+                        }
                     }
                 } else if (component.type === 'double_rod') {
                     const rodSpacing = 5;
-                    const rodHeights = [0.6, 1.2];
+                    // Position rods within available height (above drawers)
+                    const rodY1 = availableHeight * 0.35;
+                    const rodY2 = availableHeight * 0.7;
+                    const rodHeights = [rodY1, rodY2];
 
-                    rodHeights.forEach(heightFactor => {
+                    // Determine support positions based on rod span
+                    const supportPositions = component.needsCenterSupport
+                        ? [0, 0.5, 1]  // End + center supports for wide spans
+                        : [0, 1];       // Just end supports for narrow spans
+
+                    rodHeights.forEach(rodY => {
                         // Draw rod as thick line
                         const rod = createSVGElement('line', {
                             x1: currentX + 10,
-                            y1: MARGIN + (DIMENSIONS.ROD_HEIGHT * heightFactor) * SCALE,
+                            y1: MARGIN + rodY * SCALE,
                             x2: currentX + bayWidth - 10,
-                            y2: MARGIN + (DIMENSIONS.ROD_HEIGHT * heightFactor) * SCALE,
+                            y2: MARGIN + rodY * SCALE,
                             class: 'rod'
                         });
                         canvas.appendChild(rod);
 
                         // Draw rod supports
-                        [0, 0.5, 1].forEach(pos => {
+                        supportPositions.forEach(pos => {
                             const support = createSVGElement('line', {
                                 x1: currentX + 10 + (bayWidth - 20) * pos,
-                                y1: MARGIN + (DIMENSIONS.ROD_HEIGHT * heightFactor - rodSpacing) * SCALE,
+                                y1: MARGIN + (rodY - rodSpacing) * SCALE,
                                 x2: currentX + 10 + (bayWidth - 20) * pos,
-                                y2: MARGIN + (DIMENSIONS.ROD_HEIGHT * heightFactor + rodSpacing) * SCALE,
+                                y2: MARGIN + (rodY + rodSpacing) * SCALE,
                                 class: 'rod-support'
                             });
                             canvas.appendChild(support);
                         });
                     });
                 } else if (component.type === 'drawers') {
+                    // Drawers are only placed in bays <= MAX_DRAWER_WIDTH (24")
                     for (let j = 0; j < component.count; j++) {
                         const drawerY = MARGIN + layout.totalHeight * SCALE - (j + 1) * DIMENSIONS.DRAWER_HEIGHT * SCALE;
 

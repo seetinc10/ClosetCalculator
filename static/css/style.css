@@ -25,6 +25,11 @@
     stroke-width: 1;
 }
 
+.shelf-support {
+    stroke: var(--closet-component);
+    stroke-width: 2;
+}
+
 .drawer-handle {
     fill: var(--closet-component);
 }
