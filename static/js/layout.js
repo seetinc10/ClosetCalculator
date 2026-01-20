@@ -79,16 +79,16 @@ document.addEventListener('DOMContentLoaded', function() {
             });
         }
 
-        // Create and trigger download
-        const blob = new Blob([content], { type: 'text/plain' });
-        const url = URL.createObjectURL(blob);
+        // Create and trigger download (using data URI for better mobile support)
+        const filename = `closet-layout-${currentLayout.totalWidth}x${currentLayout.totalHeight}x${currentLayout.totalDepth}.txt`;
+        const dataUri = 'data:text/plain;charset=utf-8,' + encodeURIComponent(content);
         const a = document.createElement('a');
-        a.href = url;
-        a.download = `closet-layout-${currentLayout.totalWidth}x${currentLayout.totalHeight}x${currentLayout.totalDepth}.txt`;
+        a.href = dataUri;
+        a.download = filename;
+        a.style.display = 'none';
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
-        URL.revokeObjectURL(url);
     }
 
     function drawLayout(layout) {

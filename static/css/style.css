@@ -112,4 +112,28 @@
         padding: 0.5rem;
         font-size: 0.9rem;
     }
+
+    .closet-frame {
+        stroke-width: 1.5;
+    }
+
+    .divider, .shelf {
+        stroke-width: 1;
+    }
+
+    .rod {
+        stroke-width: 5;
+    }
+
+    .rod-support {
+        stroke-width: 0.5;
+    }
+
+    .shelf-support {
+        stroke-width: 1;
+    }
+
+    .drawer {
+        stroke-width: 1;
+    }
 }
