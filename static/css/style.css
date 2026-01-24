@@ -5,13 +5,14 @@
 
 .closet-frame {
     fill: none;
-    stroke: var(--closet-frame);
-    stroke-width: 2;
+    stroke: var(--closet-component);
+    stroke-width: 1;
 }
 
 .divider, .shelf {
+    fill: none;
     stroke: var(--closet-component);
-    stroke-width: 2;
+    stroke-width: 1;
 }
 
 .rod {
@@ -114,26 +115,26 @@
     }
 
     .closet-frame {
-        stroke-width: 1.5;
+        stroke-width: 0.75;
     }
 
     .divider, .shelf {
-        stroke-width: 1;
-    }
-
-    .rod {
-        stroke-width: 5;
-    }
-
-    .rod-support {
         stroke-width: 0.5;
     }
 
+    .rod {
+        stroke-width: 0.75;
+    }
+
+    .rod-support {
+        stroke-width: 0.35;
+    }
+
     .shelf-support {
-        stroke-width: 1;
+        stroke-width: 0.5;
     }
 
     .drawer {
-        stroke-width: 1;
+        stroke-width: 0.75;
     }
 }

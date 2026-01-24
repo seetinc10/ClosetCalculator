@@ -48,6 +48,91 @@ document.addEventListener('DOMContentLoaded', function() {
     function downloadLayout() {
         if (!currentLayout) return;
 
+        // Download SVG as PNG image
+        const svgElement = canvas.cloneNode(true);
+
+        // Embed CSS styles directly into the SVG
+        const style = document.createElementNS('http://www.w3.org/2000/svg', 'style');
+        style.textContent = `
+            .closet-frame {
+                fill: #f8f9fa;
+                stroke: #f8f9fa;
+                stroke-width: 1;
+            }
+            .divider, .shelf {
+                fill: #0dcaf0;
+                stroke: #0dcaf0;
+                stroke-width: 1;
+            }
+            .rod {
+                stroke: #0dcaf0;
+                stroke-width: 8;
+                stroke-linecap: round;
+            }
+            .rod-support {
+                stroke: #0dcaf0;
+                stroke-width: 1;
+            }
+            .shelf-support {
+                stroke: #0dcaf0;
+                stroke-width: 2;
+            }
+            .drawer-handle {
+                fill: #0dcaf0;
+            }
+            .drawer {
+                fill: none;
+                stroke: #0dcaf0;
+                stroke-width: 2px;
+            }
+            .measurement {
+                fill: #333333;
+                font-size: 12px;
+                text-anchor: middle;
+                font-family: Arial, sans-serif;
+            }
+            .mobile-measurement {
+                font-size: 8px;
+            }
+        `;
+        svgElement.insertBefore(style, svgElement.firstChild);
+
+        const svgData = new XMLSerializer().serializeToString(svgElement);
+        const svgBlob = new Blob([svgData], {type: 'image/svg+xml;charset=utf-8'});
+        const svgUrl = URL.createObjectURL(svgBlob);
+
+        const img = new Image();
+        img.onload = function() {
+            const pngCanvas = document.createElement('canvas');
+            pngCanvas.width = svgElement.width.baseVal.value;
+            pngCanvas.height = svgElement.height.baseVal.value;
+            const ctx = pngCanvas.getContext('2d');
+
+            // White background
+            ctx.fillStyle = 'white';
+            ctx.fillRect(0, 0, pngCanvas.width, pngCanvas.height);
+
+            // Draw SVG
+            ctx.drawImage(img, 0, 0);
+
+            // Convert to PNG and download
+            pngCanvas.toBlob(function(blob) {
+                const imageFilename = `closet-layout-${currentLayout.totalWidth}x${currentLayout.totalHeight}x${currentLayout.totalDepth}.png`;
+                const imageUrl = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = imageUrl;
+                a.download = imageFilename;
+                a.style.display = 'none';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(imageUrl);
+            });
+
+            URL.revokeObjectURL(svgUrl);
+        };
+        img.src = svgUrl;
+
         // Generate layout summary text
         let content = `Closet Layout Specifications\n`;
         content += `============================\n\n`;
@@ -79,7 +164,7 @@ document.addEventListener('DOMContentLoaded', function() {
             });
         }
 
-        // Create and trigger download (using data URI for better mobile support)
+        // Create and trigger download for text file (using data URI for better mobile support)
         const filename = `closet-layout-${currentLayout.totalWidth}x${currentLayout.totalHeight}x${currentLayout.totalDepth}.txt`;
         const dataUri = 'data:text/plain;charset=utf-8,' + encodeURIComponent(content);
         const a = document.createElement('a');
@@ -96,6 +181,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const isMobile = window.innerWidth < 576;
         const SCALE = isMobile ? 2 : 3.5;
         const MARGIN = isMobile ? 35 : 80;
+        const MATERIAL_THICKNESS = 0.75; // 3/4" material thickness
 
         // Set SVG dimensions
         const svgWidth = layout.totalWidth * SCALE + MARGIN * 2;
@@ -106,28 +192,61 @@ document.addEventListener('DOMContentLoaded', function() {
         canvas.setAttribute('viewBox', `0 0 ${svgWidth} ${svgHeight}`);
         canvas.innerHTML = '';
 
-        // Draw outer closet frame
-        const frame = createSVGElement('rect', {
+        // Draw outer closet frame with 3/4" thickness as complete panels
+        const thickness = MATERIAL_THICKNESS * SCALE;
+
+        // Left wall panel (vertical rectangle - full height)
+        const leftWall = createSVGElement('rect', {
             x: MARGIN,
             y: MARGIN,
-            width: layout.totalWidth * SCALE,
+            width: thickness,
             height: layout.totalHeight * SCALE,
             class: 'closet-frame'
         });
-        canvas.appendChild(frame);
+        canvas.appendChild(leftWall);
 
-        // Draw bays
-        let currentX = MARGIN;
+        // Right wall panel (vertical rectangle - full height)
+        const rightWall = createSVGElement('rect', {
+            x: MARGIN + layout.totalWidth * SCALE - thickness,
+            y: MARGIN,
+            width: thickness,
+            height: layout.totalHeight * SCALE,
+            class: 'closet-frame'
+        });
+        canvas.appendChild(rightWall);
+
+        // Top panel (horizontal rectangle - fits between side panels)
+        const topPanel = createSVGElement('rect', {
+            x: MARGIN + thickness,
+            y: MARGIN,
+            width: layout.totalWidth * SCALE - thickness * 2,
+            height: thickness,
+            class: 'closet-frame'
+        });
+        canvas.appendChild(topPanel);
+
+        // Bottom panel (horizontal rectangle - fits between side panels)
+        const bottomPanel = createSVGElement('rect', {
+            x: MARGIN + thickness,
+            y: MARGIN + layout.totalHeight * SCALE - thickness,
+            width: layout.totalWidth * SCALE - thickness * 2,
+            height: thickness,
+            class: 'closet-frame'
+        });
+        canvas.appendChild(bottomPanel);
+
+        // Draw bays (start inside the left wall)
+        let currentX = MARGIN + thickness;
         layout.bays.forEach((bay, i) => {
             const bayWidth = bay.width * SCALE;
 
-            // Draw bay dividers
+            // Draw bay dividers with 3/4" thickness as complete panels
             if (i > 0) {
-                const divider = createSVGElement('line', {
-                    x1: currentX,
-                    y1: MARGIN,
-                    x2: currentX,
-                    y2: MARGIN + layout.totalHeight * SCALE,
+                const divider = createSVGElement('rect', {
+                    x: currentX - thickness / 2,
+                    y: MARGIN + thickness,
+                    width: thickness,
+                    height: layout.totalHeight * SCALE - thickness * 2,
                     class: 'divider'
                 });
                 canvas.appendChild(divider);
@@ -140,15 +259,26 @@ document.addEventListener('DOMContentLoaded', function() {
             // Draw components for this bay
             bay.components.forEach(component => {
                 if (component.type === 'shelves') {
-                    // Shelves only occupy space above drawers
+                    // Shelves only occupy space above drawers, below top panel
                     const shelfSpacing = availableHeight * SCALE / (component.count + 1);
                     for (let j = 1; j <= component.count; j++) {
-                        const shelfY = MARGIN + j * shelfSpacing;
-                        const shelf = createSVGElement('line', {
-                            x1: currentX,
-                            y1: shelfY,
-                            x2: currentX + bayWidth,
-                            y2: shelfY,
+                        const shelfY = MARGIN + thickness + j * shelfSpacing;
+
+                        // Shelf should fit between dividers/walls, not overlap them
+                        // All bays lose thickness on total (thickness/2 per side):
+                        // - Left side: half-thickness for wall or divider
+                        // - Right side: half-thickness for divider or wall
+                        const isFirstBay = i === 0;
+                        const isLastBay = i === layout.bays.length - 1;
+                        const shelfX = isFirstBay ? currentX : currentX + thickness / 2;
+                        const shelfWidth = bayWidth - (isFirstBay || isLastBay ? thickness * 1.5 : thickness);
+
+                        // Draw shelf as complete horizontal panel
+                        const shelf = createSVGElement('rect', {
+                            x: shelfX,
+                            y: shelfY - thickness / 2,
+                            width: shelfWidth,
+                            height: thickness,
                             class: 'shelf'
                         });
                         canvas.appendChild(shelf);
@@ -157,7 +287,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         if (component.needsCenterSupport) {
                             const support = createSVGElement('line', {
                                 x1: currentX + bayWidth / 2,
-                                y1: shelfY,
+                                y1: shelfY + thickness / 2,
                                 x2: currentX + bayWidth / 2,
                                 y2: shelfY + shelfSpacing * 0.3,
                                 class: 'shelf-support'
@@ -172,18 +302,26 @@ document.addEventListener('DOMContentLoaded', function() {
                     const rodY2 = availableHeight * 0.7;
                     const rodHeights = [rodY1, rodY2];
 
+                    // Rod should fit between dividers/walls with padding
+                    const isFirstBay = i === 0;
+                    const isLastBay = i === layout.bays.length - 1;
+                    const rodStartX = (isFirstBay ? currentX : currentX + thickness / 2) + 10;
+                    const rodWidth = bayWidth - (isFirstBay || isLastBay ? thickness * 1.5 : thickness);
+                    const rodEndX = rodStartX + rodWidth - 20;
+                    const rodSpan = rodEndX - rodStartX;
+
                     // Determine support positions based on rod span
                     const supportPositions = component.needsCenterSupport
                         ? [0, 0.5, 1]  // End + center supports for wide spans
                         : [0, 1];       // Just end supports for narrow spans
 
                     rodHeights.forEach(rodY => {
-                        // Draw rod as thick line
+                        // Draw rod as thick line (below top panel)
                         const rod = createSVGElement('line', {
-                            x1: currentX + 10,
-                            y1: MARGIN + rodY * SCALE,
-                            x2: currentX + bayWidth - 10,
-                            y2: MARGIN + rodY * SCALE,
+                            x1: rodStartX,
+                            y1: MARGIN + thickness + rodY * SCALE,
+                            x2: rodEndX,
+                            y2: MARGIN + thickness + rodY * SCALE,
                             class: 'rod'
                         });
                         canvas.appendChild(rod);
@@ -191,10 +329,10 @@ document.addEventListener('DOMContentLoaded', function() {
                         // Draw rod supports
                         supportPositions.forEach(pos => {
                             const support = createSVGElement('line', {
-                                x1: currentX + 10 + (bayWidth - 20) * pos,
-                                y1: MARGIN + (rodY - rodSpacing) * SCALE,
-                                x2: currentX + 10 + (bayWidth - 20) * pos,
-                                y2: MARGIN + (rodY + rodSpacing) * SCALE,
+                                x1: rodStartX + rodSpan * pos,
+                                y1: MARGIN + thickness + (rodY - rodSpacing) * SCALE,
+                                x2: rodStartX + rodSpan * pos,
+                                y2: MARGIN + thickness + (rodY + rodSpacing) * SCALE,
                                 class: 'rod-support'
                             });
                             canvas.appendChild(support);
@@ -203,22 +341,28 @@ document.addEventListener('DOMContentLoaded', function() {
                 } else if (component.type === 'drawers') {
                     // Drawers are only placed in bays <= MAX_DRAWER_WIDTH (24")
                     for (let j = 0; j < component.count; j++) {
-                        const drawerY = MARGIN + layout.totalHeight * SCALE - (j + 1) * DIMENSIONS.DRAWER_HEIGHT * SCALE;
+                        const drawerY = MARGIN + layout.totalHeight * SCALE - thickness - (j + 1) * DIMENSIONS.DRAWER_HEIGHT * SCALE;
+
+                        // Drawer should fit between dividers/walls with padding
+                        const isFirstBay = i === 0;
+                        const isLastBay = i === layout.bays.length - 1;
+                        const drawerX = (isFirstBay ? currentX : currentX + thickness / 2) + 5;
+                        const drawerWidth = bayWidth - (isFirstBay || isLastBay ? thickness * 1.5 : thickness) - 10;
 
                         // Draw drawer box
                         const drawer = createSVGElement('rect', {
-                            x: currentX + 5,
+                            x: drawerX,
                             y: drawerY,
-                            width: bayWidth - 10,
+                            width: drawerWidth,
                             height: DIMENSIONS.DRAWER_HEIGHT * SCALE - 2,
                             class: 'drawer'
                         });
                         canvas.appendChild(drawer);
 
                         // Draw drawer handle
-                        const handleWidth = Math.min(30, (bayWidth - 20) / 3);
+                        const handleWidth = Math.min(30, drawerWidth / 3);
                         const handle = createSVGElement('rect', {
-                            x: currentX + (bayWidth - handleWidth) / 2,
+                            x: drawerX + (drawerWidth - handleWidth) / 2,
                             y: drawerY + (DIMENSIONS.DRAWER_HEIGHT * SCALE - 2) / 3,
                             width: handleWidth,
                             height: 2,

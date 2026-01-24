@@ -19,9 +19,9 @@ const DIMENSIONS = {
 
 class ClosetCalculator {
     constructor(width, height, depth) {
-        this.width = parseInt(width);
-        this.height = parseInt(height);
-        this.depth = parseInt(depth);
+        this.width = parseFloat(width);
+        this.height = parseFloat(height);
+        this.depth = parseFloat(depth);
     }
 
     calculateLayout() {
