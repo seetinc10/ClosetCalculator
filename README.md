@@ -2,7 +2,7 @@
 
 A web-based closet design tool that generates optimized closet layouts based on your dimensions. Input width, height, and depth measurements, and get a professional layout with bays, shelves, hanging rods, and drawers following industry-standard dimensions.
 
-**Live Demo:** [c10design.com](https://c10design.com)
+**Live Demo:** [closetcalculator.up.railway.app](https://closetcalculator.up.railway.app)
 
 ## Features
 
